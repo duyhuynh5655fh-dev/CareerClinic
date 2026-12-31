@@ -39,7 +39,7 @@ Solution: AI CV & Cover Letter Generation Pipeline
     -> Input: CVFinal:JSON && CoverletterFinal:JSON -> output: CVEdited:JSON && CoverletterEdited:JSON 
 8. Document Generation & Export
     Generate final CV and cover letter files in PDF and/or DOCX format.
-    -> Input: output: CVEdited:JSON && CoverletterEdited:JSON  && CVFrame:LaTex && CoverletterFrame:Latext -> CV:PDF && Coverletter:PDF
+    -> Input: CVEdited:JSON && CoverletterEdited:JSON  && CVFrame:LaTex && CoverletterFrame:Latext -> output: CV:PDF && Coverletter:PDF
 
 
 ## Issues while implementing
