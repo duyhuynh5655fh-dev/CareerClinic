@@ -1,0 +1,268 @@
+﻿@page "/profile"
+@namespace CareerClinic.Components.Pages.ProfilePages
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using CareerClinic.Components.Pages.PortfolioPages
+@using CareerClinic.Components.Shared
+
+@* Profile Page *@
+<div class="container mt-4" style="max-width: 720px;">
+
+    <AlertMessage @bind-ErrorMessage="ErrorMessage"
+                  @bind-SuccessMessage="SuccessMessage" />
+
+    @* Loading *@
+    @if (IsLoading)
+    {
+        <div class="d-flex align-items-center gap-2 text-muted my-5">
+
+            <div class="spinner-border spinner-border-sm"
+                 role="status"
+                 aria-hidden="true">
+            </div>
+
+            <span>Profildaten werden geladen...</span>
+
+        </div>
+    }
+    @* Load Profile Data if available *@
+    else if (ProfileData is not null)
+    {
+        <div class="card shadow-sm">
+
+            <!-- Profile Header -->
+            <div class="card-header bg-white py-3
+                        d-flex justify-content-between
+                        align-items-center">
+
+                <div class="d-flex align-items-center gap-3">
+
+                    @* Avatar *@
+                    <div class="rounded-circle bg-primary text-white
+                                d-flex align-items-center
+                                justify-content-center fw-bold"
+                         style="width: 48px;
+                                height: 48px;
+                                font-size: 1.1rem;">
+
+                         @GetInitials(ProfileData.Vorname, ProfileData.Nachname)
+
+                    </div>
+
+                    @* Name and Email *@
+                    <div>
+
+                        <h4 class="mb-0">
+                            @ProfileData?.Vorname
+                            @ProfileData?.Nachname
+                        </h4>
+
+                        <small class="text-muted">
+                            @ProfileData?.Email
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                @* Edit Button *@
+                <button type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        @onclick="OpenEditModalAsync">
+
+                    <i class="bi bi-pencil me-1"></i>
+                    Profil bearbeiten
+
+                </button>
+
+            </div>
+
+
+            @* Profile Body *@
+            <div class="card-body">
+
+                <!-- About Me -->
+                <div class="mb-4">
+
+                    <h6 class="text-uppercase text-muted
+                               small fw-bold mb-2">
+
+                        Über mich
+
+                    </h6>
+
+                    @if (!string.IsNullOrWhiteSpace(
+                        ProfileData?.ProfilBeschreibung))
+                    {
+                        <p class="mb-0"
+                           style="white-space: pre-line;">
+
+                            @ProfileData.ProfilBeschreibung
+
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic mb-0">
+
+                            Keine Profilbeschreibung vorhanden.
+
+                        </p>
+                    }
+
+                </div>
+
+
+                <hr />
+
+
+                @* Contact and Links *@
+                <h6 class="text-uppercase text-muted
+                           small fw-bold mb-3">
+
+                    Kontakt & Links
+
+                </h6>
+
+
+                <dl class="row mb-0">
+
+                    <!-- Email -->
+                    <dt class="col-sm-4 text-muted">
+                        E-Mail
+                    </dt>
+
+                    <dd class="col-sm-8">
+
+                        <a href="mailto:@ProfileData?.Email"
+                           class="text-decoration-none">
+
+                            @ProfileData?.Email
+
+                        </a>
+
+                    </dd>
+
+
+                    @* Phone *@
+                    <dt class="col-sm-4 text-muted">
+                        Telefonnummer
+                    </dt>
+
+                    <dd class="col-sm-8">
+
+                        @if (!string.IsNullOrWhiteSpace(
+                            ProfileData?.Phonenummer))
+                        {
+                            <a href="tel:@ProfileData?.Phonenummer"
+                               class="text-decoration-none">
+
+                                @ProfileData?.Phonenummer
+
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+
+                    </dd>
+
+
+                    @* GitHub *@
+                    <dt class="col-sm-4 text-muted">
+                        GitHub
+                    </dt>
+
+                    <dd class="col-sm-8">
+
+                        @if (!string.IsNullOrWhiteSpace(
+                            ProfileData?.GithubLink))
+                        {
+                            <a href="@ProfileData.GithubLink"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="text-decoration-none">
+
+                                @FormatUrlDisplay(
+                                    ProfileData?.GithubLink)
+
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+
+                    </dd>
+
+
+                    @* LinkedIn *@
+                    <dt class="col-sm-4 text-muted">
+                        LinkedIn
+                    </dt>
+
+                    <dd class="col-sm-8 mb-0">
+
+                        @if (!string.IsNullOrWhiteSpace(
+                            ProfileData?.LinkedinLink))
+                        {
+                            <a href="@ProfileData?.LinkedinLink"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="text-decoration-none">
+
+                                @FormatUrlDisplay(
+                                    ProfileData?.LinkedinLink)
+
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+
+                    </dd>
+
+                </dl>
+
+            </div>
+
+        </div>
+    }
+    @* Profile Data is not available *@
+    else
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <h5 class="mb-2">
+                    Profil ist leer
+                </h5>
+
+                <p class="text-muted mb-4">
+                    Bitte fügen Sie Ihr Profil hinzu.
+                </p>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        @onclick="OpenEditModalAsync">
+
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Profil hinzufügen
+
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<Portfolios/>
+
+<EditProfileModal @ref="_editProfileModal"
+                  OnSaved="ReloadProfileAsync" />

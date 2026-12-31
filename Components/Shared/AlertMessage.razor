@@ -1,0 +1,142 @@
+@namespace CareerClinic.Components.Shared
+@implements IDisposable
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade @(_errorFadingOut ? "" : "show")"
+         style="transition: opacity 0.5s ease-out;"
+         role="alert">
+        @ErrorMessage
+        <button type="button"
+                class="btn-close"
+                aria-label="Close"
+                @onclick="ClearErrorAsync">
+        </button>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(SuccessMessage))
+{
+    <div class="alert alert-success alert-dismissible fade @(_successFadingOut ? "" : "show")"
+         style="transition: opacity 0.5s ease-out;"
+         role="alert">
+        @SuccessMessage
+        <button type="button"
+                class="btn-close"
+                aria-label="Close"
+                @onclick="ClearSuccessAsync">
+        </button>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> ErrorMessageChanged { get; set; }
+
+    [Parameter]
+    public string? SuccessMessage { get; set; }
+
+    [Parameter]
+    public EventCallback<string?> SuccessMessageChanged { get; set; }
+
+    [Parameter]
+    public int AutoCloseDelayMs { get; set; } = 2000;
+
+    [Parameter]
+    public int FadeDurationMs { get; set; } = 500;
+
+    private CancellationTokenSource? _errorCts;
+    private CancellationTokenSource? _successCts;
+    private string? _lastError;
+    private string? _lastSuccess;
+    private bool _errorFadingOut;
+    private bool _successFadingOut;
+
+    protected override void OnParametersSet()
+    {
+        if (ErrorMessage != _lastError)
+        {
+            _lastError = ErrorMessage;
+            _errorFadingOut = false;
+            CancelTimer(ref _errorCts);
+
+            if (!string.IsNullOrEmpty(ErrorMessage) && AutoCloseDelayMs > 0)
+            {
+                _errorCts = new CancellationTokenSource();
+                _ = AutoCloseAsync(
+                    startFade: () => { _errorFadingOut = true; StateHasChanged(); },
+                    clearAction: ClearErrorAsync,
+                    token: _errorCts.Token);
+            }
+        }
+
+        if (SuccessMessage != _lastSuccess)
+        {
+            _lastSuccess = SuccessMessage;
+            _successFadingOut = false;
+            CancelTimer(ref _successCts);
+
+            if (!string.IsNullOrEmpty(SuccessMessage) && AutoCloseDelayMs > 0)
+            {
+                _successCts = new CancellationTokenSource();
+                _ = AutoCloseAsync(
+                    startFade: () => { _successFadingOut = true; StateHasChanged(); },
+                    clearAction: ClearSuccessAsync,
+                    token: _successCts.Token);
+            }
+        }
+    }
+
+    private async Task AutoCloseAsync(Action startFade, Func<Task> clearAction, CancellationToken token)
+    {
+        try
+        {
+            // 1. Wait 2 seconds while fully visible
+            await Task.Delay(AutoCloseDelayMs, token);
+
+            // 2. Trigger CSS fade-out (removes "show" class)
+            await InvokeAsync(startFade);
+
+            // 3. Wait for the CSS opacity transition to complete
+            await Task.Delay(FadeDurationMs, token);
+
+            // 4. Remove message from DOM
+            await InvokeAsync(clearAction);
+        }
+        catch (TaskCanceledException)
+        {
+            // Timer was canceled (new message arrived, manual close, or component disposed)
+        }
+    }
+
+    private Task ClearErrorAsync()
+    {
+        CancelTimer(ref _errorCts);
+        _errorFadingOut = false;
+        return ErrorMessageChanged.InvokeAsync(null);
+    }
+
+    private Task ClearSuccessAsync()
+    {
+        CancelTimer(ref _successCts);
+        _successFadingOut = false;
+        return SuccessMessageChanged.InvokeAsync(null);
+    }
+
+    private static void CancelTimer(ref CancellationTokenSource? cts)
+    {
+        if (cts is null) return;
+        cts.Cancel();
+        cts.Dispose();
+        cts = null;
+    }
+
+    public void Dispose()
+    {
+        CancelTimer(ref _errorCts);
+        CancelTimer(ref _successCts);
+    }
+}

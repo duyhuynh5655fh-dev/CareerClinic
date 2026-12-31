@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
+
+# Build artifacts
+Debug/
+Release/
+x64/
+x86/
+
+# NuGet packages
+*.nupkg
+
+# Logs
+*.log
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/

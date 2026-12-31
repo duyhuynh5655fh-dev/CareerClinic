@@ -1,0 +1,78 @@
+﻿@implements IDisposable
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <!-- Brand Header -->
+        <span class="brand-logo">CT</span>
+        <span class="brand-text"><a class="navbar-brand" href="">CareerClinic</a></span>
+    </div>
+</div>
+
+<div class="user-profile-header">
+    <AuthorizeView>
+        <Authorized>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <img src="images/user-profile-placeholder.png"
+                    alt="User Logo"
+                    class="rounded-circle flex-shrink-0"
+                    style="width: 70px; height: 70px; object-fit: cover;" />
+
+                <div class="text-light small text-truncate">
+                    <strong>@(UserState.CurrentProfile?.Vorname ?? "Unbekannt")</strong>
+                </div>
+            </div>
+
+            <form method="post" action="/logout">
+                <AntiforgeryToken />
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                        Abmelden
+                    </button>
+            </form>
+        </Authorized>
+        <NotAuthorized>
+            <div class="d-grid gap-2">
+                <NavLink class="btn btn-primary btn-sm" href="login">
+                    Login
+                </NavLink>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="profile">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Profile
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        UserState.OnProfileChanged += HandleProfileChanged;
+    }
+
+    private void HandleProfileChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        UserState.OnProfileChanged -= HandleProfileChanged;
+    }
+}

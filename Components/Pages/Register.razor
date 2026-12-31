@@ -1,0 +1,219 @@
+@page "/register"
+
+@using CareerClinic.Models.DTOs
+@using CareerClinic.Models
+@using CareerClinic.Services
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Components.Forms
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Navigation
+@inject ProfileService ProfileService
+
+<PageTitle>Registrieren | CareerClinic</PageTitle>
+
+<div class="container mt-4" style="max-width: 720px;">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0">Registrieren</h4>
+            <small class="text-muted">
+                Erstellen Sie Ihr persönliches CareerClinic-Konto.
+            </small>
+        </div>
+
+        <div class="card-body">
+
+            <EditForm Model="registerInput"
+                      method="post"
+                      OnValidSubmit="HandleRegister"
+                      FormName="RegisterForm">
+
+                <DataAnnotationsValidator />
+
+                <ValidationSummary class="text-danger small" />
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="firstName">
+                            Vorname *
+                        </label>
+
+                        <InputText id="firstName"
+                                   class="form-control"
+                                   @bind-Value="registerInput.FirstName" />
+
+                        <ValidationMessage For="@(() => registerInput.FirstName)"
+                                           class="text-danger small" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="lastName">
+                            Nachname *
+                        </label>
+
+                        <InputText id="lastName"
+                                   class="form-control"
+                                   @bind-Value="registerInput.LastName" />
+
+                        <ValidationMessage For="@(() => registerInput.LastName)"
+                                           class="text-danger small" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="email">
+                            E-Mail *
+                        </label>
+
+                        <InputText id="email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="name@example.com"
+                                   @bind-Value="registerInput.Email" />
+
+                        <ValidationMessage For="@(() => registerInput.Email)"
+                                           class="text-danger small" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="password">
+                            Passwort *
+                        </label>
+
+                        <InputText id="password"
+                                   type="password"
+                                   class="form-control"
+                                   @bind-Value="registerInput.Password" />
+
+                        <ValidationMessage For="@(() => registerInput.Password)"
+                                           class="text-danger small" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="confirmPassword">
+                            Passwort bestätigen *
+                        </label>
+
+                        <InputText id="confirmPassword"
+                                   type="password"
+                                   class="form-control"
+                                   @bind-Value="registerInput.ConfirmPassword" />
+
+                        <ValidationMessage For="@(() => registerInput.ConfirmPassword)"
+                                           class="text-danger small" />
+                    </div>
+
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @errorMessage
+                    </div>
+                }
+
+                <div class="mt-4">
+                    <button type="submit"
+                            class="btn btn-primary w-100"
+                            disabled="@isSubmitting">
+
+                        @(isSubmitting ? "Konto wird erstellt..." : "Registrieren")
+                    </button>
+                </div>
+
+            </EditForm>
+
+            <hr class="my-4" />
+
+            <div class="text-center">
+                <span class="text-muted">
+                    Bereits registriert?
+                </span>
+
+                <a href="/login"
+                   class="text-decoration-none ms-1">
+                    Jetzt anmelden
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "RegisterForm")]
+    private RegisterInput registerInput { get; set; } = default!;
+
+    protected override void OnInitialized() => registerInput ??= new();
+
+    private string? errorMessage;
+    private bool isSubmitting;
+
+    private async Task HandleRegister()
+    {
+        if (isSubmitting)
+            return;
+
+        isSubmitting = true;
+        errorMessage = null;
+
+        try
+        {
+            var existingUser = await UserManager.FindByEmailAsync(
+                registerInput.Email);
+
+            if (existingUser != null)
+            {
+                errorMessage = "Diese E-Mail-Adresse ist bereits registriert.";
+                return;
+            }
+
+            var user = new ApplicationUser
+            {
+                UserName = registerInput.Email,
+                Email = registerInput.Email
+            };
+
+            var result = await UserManager.CreateAsync(
+                user,
+                registerInput.Password);
+
+            if (result.Succeeded)
+            {
+                var userProfile = new UserProfile
+                {
+                    UserId = user.Id,
+                    Vorname = registerInput.FirstName,
+                    Nachname = registerInput.LastName,
+                    Email = registerInput.Email
+                };
+
+                await ProfileService.AddProfileAsync(userProfile);
+
+                await SignInManager.SignInAsync(user, isPersistent: false);
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            errorMessage = string.Join(
+                " ",
+                result.Errors.Select(e => e.Description));
+        }
+        catch (NavigationException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Fehler: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+}

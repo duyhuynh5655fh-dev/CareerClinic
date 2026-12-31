@@ -1,0 +1,160 @@
+@page "/login"
+
+@using CareerClinic.Models
+@using CareerClinic.Models.DTOs
+@using Microsoft.AspNetCore.Identity
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager Navigation
+
+<PageTitle>Login | CareerClinic</PageTitle>
+
+<div class="container mt-4" style="max-width: 720px;">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0">Login</h4>
+            <small class="text-muted">
+                Melden Sie sich bei Ihrem CareerClinic-Konto an.
+            </small>
+        </div>
+
+        <div class="card-body">
+
+            <EditForm Model="loginInput"
+                      method="post"
+                      OnValidSubmit="HandleLogin"
+                      FormName="LoginForm">
+                <DataAnnotationsValidator />
+
+                <div class="row g-3">
+
+                    <div class="col-12">
+                        <label for="email" class="form-label">
+                            E-Mail *
+                        </label>
+
+                        <InputText id="email"
+                                   type="email"
+                                   class="form-control"
+                                   placeholder="name@example.com"
+                                   @bind-Value="loginInput.Email" />
+
+                        <ValidationMessage For="@(() => loginInput.Email)"
+                                           class="text-danger small" />
+                    </div>
+
+                    <div class="col-12">
+                        <label for="password" class="form-label">
+                            Passwort *
+                        </label>
+
+                        <InputText id="password"
+                                   type="password"
+                                   class="form-control"
+                                   placeholder="Passwort eingeben"
+                                   @bind-Value="loginInput.Password" />
+
+                        <ValidationMessage For="@(() => loginInput.Password)"
+                                           class="text-danger small" />
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                    <div class="form-check">
+                        <InputCheckbox class="form-check-input"
+                                       id="rememberMe"
+                                       @bind-Value="loginInput.RememberMe" />
+
+                        <label class="form-check-label" for="rememberMe">
+                            Angemeldet bleiben
+                        </label>
+                    </div>
+
+                    <a href="/forgot-password"
+                       class="text-decoration-none small">
+                        Passwort vergessen?
+                    </a>
+
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @errorMessage
+                    </div>
+                }
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Login
+                    </button>
+                </div>
+
+            </EditForm>
+
+            <hr class="my-4" />
+
+            <div class="text-center">
+                <span class="text-muted">
+                    Noch kein Konto?
+                </span>
+
+                <a href="/register"
+                   class="text-decoration-none ms-1">
+                    Jetzt registrieren
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "LoginForm")]
+    private LoginInput loginInput { get; set; } = default!;
+
+    private string? errorMessage;
+
+    protected override void OnInitialized() => loginInput ??= new();
+
+    private async Task HandleLogin()
+    {
+        errorMessage = null;
+
+        try
+        {
+            var result = await SignInManager.PasswordSignInAsync(
+                loginInput.Email,
+                loginInput.Password,
+                loginInput.RememberMe,
+                lockoutOnFailure: false);
+
+            if (result.Succeeded)
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            if (result.IsLockedOut)
+            {
+                errorMessage = "Ihr Konto ist vorübergehend gesperrt.";
+                return;
+            }
+
+            errorMessage = "Ungültige E-Mail-Adresse oder falsches Passwort.";
+        }
+        catch (NavigationException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Fehler beim Login: {ex.Message}";
+        }
+    }
+}

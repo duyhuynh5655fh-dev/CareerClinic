@@ -1,0 +1,84 @@
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using CareerClinic.Components.Shared
+@using CareerClinic.Components.Pages.PortfolioPages
+@using CareerClinic.Models
+
+@* Portfolio Page *@
+<div class="container mt-4" style="max-width: 720px; border: 1px solid #222f38; border-radius: 0.25rem; padding: 1rem;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <AlertMessage @bind-ErrorMessage="ErrorMessage"
+                  @bind-SuccessMessage="SuccessMessage"/>
+
+        <button type="button"
+                class="btn btn-outline-primary btn-sm"
+                @onclick="() => OpenEditModalAsync(null)">
+
+            <i class="bi bi-pencil-fill me-1"></i>
+            New Portfolio
+        </button>
+    </div>
+    @* Loading *@
+
+    @if (IsLoading)
+    {
+        <div class="d-flex align-items-center gap-2 text-muted my-5">
+
+            <div class="spinner-border spinner-border-sm"
+                 role="status"
+                 aria-hidden="true">
+            </div>
+
+            <span>Portfolios werden geladen...</span>
+
+        </div>
+    }
+    @* Load Portfolio Data if available *@
+    else if (PortfolioData?.Any() == true)
+    {
+        @foreach (UserPortfolio  portfolio in PortfolioData)
+        {
+            <div class="card shadow-sm mb-3" @onclick="() => OpenEditModalAsync(portfolio.Id)">
+
+                <div class="card-header bg-white py-3
+                            d-flex justify-content-between
+                            align-items-center">
+
+                    <h5 class="mb-0">
+                        @portfolio.Title
+                    </h5>
+                </div>
+
+                <div class="card-body">
+                    <p class="card-text">
+                        @portfolio.TargetRole
+                    </p>
+                </div>
+            </div>
+        }
+    }
+    @* Portfolio Data is not available *@
+    else
+    {
+        <div class="card shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <h5 class="mb-2">
+                    Portfolio ist leer
+                </h5>
+
+                <p class="text-muted mb-4">
+                    Bitte fügen Sie Ihr Portfolio hinzu.
+                </p>
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<EditPortfolioModal @ref="_editPortfolioModal"
+                    UserId="@CurrentUserId"
+                    OnSaved="ReloadPortfolioAsync" />

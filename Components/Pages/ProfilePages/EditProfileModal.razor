@@ -1,0 +1,158 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<div class="modal fade"
+     id="editProfileModal"
+     tabindex="-1"
+     aria-labelledby="editProfileModalLabel"
+     aria-hidden="true"
+     data-bs-backdrop="static"
+     data-bs-keyboard="false"
+     @ref="_profileModalElement">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content shadow">
+
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-semibold"
+                        id="editProfileModalLabel">
+                        @(ProfileData is null
+                            ? "Profil hinzufügen"
+                            : "Profil bearbeiten")
+                    </h5>
+
+                    <small class="text-muted">
+                        Aktualisieren Sie Ihre persönlichen Informationen.
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        @onclick="CancelAsync"
+                        disabled="@IsSaving">
+                </button>
+            </div>
+
+            <EditForm Model="EditProfile"
+                      OnValidSubmit="SaveAsync"
+                      FormName="EditUserProfileForm">
+
+                <DataAnnotationsValidator />
+
+                <div class="modal-body">
+
+                    @if (!string.IsNullOrEmpty(ErrorMessage))
+                    {
+                        <div class="alert alert-danger">
+                            @ErrorMessage
+                        </div>
+                    }
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Vorname *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="EditProfile.Vorname" />
+                            <ValidationMessage
+                                For="@(() => EditProfile.Vorname)"
+                                class="text-danger small" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Nachname *</label>
+                            <InputText class="form-control"
+                                       @bind-Value="EditProfile.Nachname" />
+                            <ValidationMessage
+                                For="@(() => EditProfile.Nachname)"
+                                class="text-danger small" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">E-Mail *</label>
+                            <InputText type="email"
+                                       class="form-control"
+                                       @bind-Value="EditProfile.Email" />
+                            <ValidationMessage
+                                For="@(() => EditProfile.Email)"
+                                class="text-danger small" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Telefonnummer</label>
+                            <InputText type="tel"
+                                       class="form-control"
+                                       @bind-Value="EditProfile.Phonenummer" />
+                            <ValidationMessage
+                                For="@(() => EditProfile.Phonenummer)"
+                                class="text-danger small" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">GitHub-Link</label>
+                            <InputText type="url"
+                                       class="form-control"
+                                       @bind-Value="EditProfile.GithubLink" />
+                            <ValidationMessage
+                                For="@(() => EditProfile.GithubLink)"
+                                class="text-danger small" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">LinkedIn-Link</label>
+                            <InputText type="url"
+                                       class="form-control"
+                                       @bind-Value="EditProfile.LinkedinLink" />
+                            <ValidationMessage
+                                For="@(() => EditProfile.LinkedinLink)"
+                                class="text-danger small" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">
+                                Profilbeschreibung
+                            </label>
+
+                            <InputTextArea class="form-control"
+                                           rows="5"
+                                           @bind-Value="EditProfile.ProfilBeschreibung" />
+
+                            <div class="d-flex justify-content-end mt-1">
+                                <small class="text-muted">
+                                    @(EditProfile.ProfilBeschreibung?.Length ?? 0)
+                                    / 1000 Zeichen
+                                </small>
+                            </div>
+
+                            <ValidationMessage
+                                For="@(() => EditProfile.ProfilBeschreibung)"
+                                class="text-danger small" />
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="CancelAsync"
+                            disabled="@IsSaving">
+                        Abbrechen
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@IsSaving">
+
+                        @(IsSaving ? "Speichert..." : "Speichern")
+
+                    </button>
+
+                </div>
+
+            </EditForm>
+
+        </div>
+    </div>
+</div>
