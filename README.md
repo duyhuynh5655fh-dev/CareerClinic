@@ -155,34 +155,6 @@ Registration form with:
 - Duplicate email check
 - Success/error messaging
 
-## Configuration
-
-### `appsettings.json`
-
-Contains the database connection string:
-
-```json
-{
-  "Logging": {
-    "LogLevel": {
-      "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
-    }
-  },
-  "AllowedHosts": "*",
-  "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=MyBlazorDb;Username=postgres;Password=postgres;"
-  }
-}
-```
-
-### Database Migrations
-
-The project uses Entity Framework Core migrations located in the `Migrations/` directory. Recent migrations include:
-- `InitialCreate` - Base schema for UserProfiles
-- `AddApplicationUser` - Relationship between ApplicationUser and UserProfile
-- `InitialIdentity` - ASP.NET Identity schema
-
 ## Getting Started
 
 1. **Prerequisites**:
