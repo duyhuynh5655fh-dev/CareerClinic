@@ -1,6 +1,6 @@
 # CareerClinic
 
-A modern web application built with **.NET 8** and **Blazor Server** for managing user profiles and portfolios.
+A modern web application built with **.NET 10** and **Blazor Server** for managing user profiles and portfolios.
 
 ## Project Overview
 
@@ -11,36 +11,6 @@ CareerClinic is a Blazor Server application that allows users to:
 - View profile information on the home page
 
 The application uses **PostgreSQL** as the database via **Entity Framework Core** and **ASP.NET Core Identity** for authentication and authorization.
-
-## Problems:
--  I'm stuck on designing a workflow that uses AI to generate tailored CVs and cover letters for users based on job descriptions
-Solution: AI CV & Cover Letter Generation Pipeline
-1. Job Description Extraction
-    Extract job title, company info, responsibilities, required skills, and necessary documents.
-    -> Input: raw text of JD:JdText || JDs URL -> output: JobPostingDto:Model
-2. Portfolio Selection & Matching
-    Select relevant portfolio based on job requirements.
-    -> Input: selected portfolio items -> output: CVGenerationContext:Model - contain UserProfile:Model, UserPortfolio:Model, JobPostingDto:Model
-3. Sensitive Information Anonymization
-    Replace personal information with unique placeholders before sending data to the AI.
-    -> Input: CVGenerationContext:Model -> output: CVGenerationRequest:Model && SensitiveInformationMap:Model
-4. AI CV & Cover Letter Generation
-    Generate tailored documents using the job description and selected portfolio information.
-    -> Input :CVGenerationRequest:Model && suggestedFixes?(from next step) -> output: CVPreview:JSON && CoverletterPreview:JSON
-5. AI Quality Assurance- recruiter/ATS reviewer
-    Evaluate factual accuracy, job relevance, completeness, consistency, and writing quality.
-    -> Input: CVPreview:JSON && CoverletterPreview:JSON && JdText -> output: suggestedFixes?:String && score:int(0-100)
-    -> if score < 70 , call back AI CV & Cover Letter Generation and give suggestedFixes.
-6. Sensitive Information Restoration
-    Replace placeholders with verified personal information.
-    -> Input: CVPreview:JSON && CoverletterPreview:JSON && SensitiveInformationMap:Model -> output: CVFinal:JSON && CoverletterFinal:JSON
-7. User Review & Approval
-    Allow users to review, edit, and approve both documents.
-    -> Input: CVFinal:JSON && CoverletterFinal:JSON -> output: CVEdited:JSON && CoverletterEdited:JSON 
-8. Document Generation & Export
-    Generate final CV and cover letter files in PDF and/or DOCX format.
-    -> Input: CVEdited:JSON && CoverletterEdited:JSON  && CVFrame:LaTex && CoverletterFrame:Latext -> output: CV:PDF && Coverletter:PDF
-
 
 ## Issues while implementing
 - Email can be changed easily (Auth need email)
