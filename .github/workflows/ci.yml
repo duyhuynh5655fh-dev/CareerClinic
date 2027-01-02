@@ -1,0 +1,29 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [ main, "feature/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x" # Change to "8.0.x" or "10.0.x" to match your .csproj <TargetFramework>
+
+      - name: Restore dependencies
+        run: dotnet restore CareerClinic.slnx
+
+      - name: Build
+        run: dotnet build CareerClinic.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test CareerClinic.slnx --no-build --configuration Release --verbosity normal
