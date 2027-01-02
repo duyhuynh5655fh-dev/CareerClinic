@@ -2,22 +2,36 @@
 bin/
 obj/
 
-# Visual Studio files
+# Visual Studio & VS Code files
 .vs/
 *.user
 *.suo
+.vscode/
 
 # Build artifacts
 Debug/
 Release/
 x64/
 x86/
+publish/
 
 # NuGet packages
 *.nupkg
 
+# Test results & Coverage
+TestResults/
+coverage*.json
+coverage*.xml
+*.trx
+
 # Logs
 *.log
+
+# Local secrets & environment files
+.env
+.env.*
+appsettings.Local.json
+appsettings.Development.json
 
 # OS-generated files
 .DS_Store

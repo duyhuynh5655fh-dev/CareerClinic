@@ -17,8 +17,7 @@ public  class PortfolioService
     // GET: Fetch all portfolios by UserId (Only return Id, Title, TargetRole, and UpdatedAtUtc)
     public async Task<ICollection<UserPortfolio>?> GetPortfoliosAsync(string userId)
     {
-        await using var context =
-        await _contextFactory.CreateDbContextAsync();
+        await using var context = await _contextFactory.CreateDbContextAsync();
 
         return await context.UserPortfolios
             .AsNoTracking()

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CareerClinic.Tests/CareerClinic.Tests.csproj" />
+  <Project Path="CareerClinic/CareerClinic.csproj" />
+</Solution>

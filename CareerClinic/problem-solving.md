@@ -9,9 +9,13 @@ I'm stuck on designing a workflow that uses AI to generate tailored CVs and cove
 ### Proposed Solution
 AI CV & Cover Letter Generation Pipeline.
 
+Services: Core is Orchestrator component
+
+Extraction -> Matching -> Security(hide sen-info) -> CVGeneration -> Security(return sen-info) -> Review -> DocumentGeneration
+
 1. Job Description Extraction
     Extract job title, company info, responsibilities, required skills, and necessary documents.
-    -> Input: raw text of JD:JdText || JDs URL -> output: JobPostingDto:Model
+    -> Input: JobPostingExtractionRequest:Model -> output: JobPostingDto:Model
 2. Portfolio Selection & Matching
     Select relevant portfolio based on job requirements.
     -> Input: selected portfolio items -> output: CVGenerationContext:Model - contain UserProfile:Model, UserPortfolio:Model, JobPostingDto:Model
@@ -45,5 +49,16 @@ I choose Firecrawl because it help me Extracting clean content from one URL, but
 
 ### Proposed Solution
 Building my own crawler using HttpClient + HtmlAgilityPack.
+
+</details>
+
+<details>
+<summary><strong>Problem 3: .NET services for job application is too complex</strong></summary>
+
+### Problem
+8 steps in CV & Cover Letter Generation Pipeline is too long for a single service. It really hard to find an issue while implementing
+
+### Proposed Solution
+Create services with Single Responsibility (independently) to make it easier for testing later
 
 </details>
